@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>성장 루틴 영작 가이드 (Self-Guided Writing)</title>
+    <script src="https://unpkg.com/react@17/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Pretendard', sans-serif; background-color: #f3f4f6; }
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .input-correct { border-color: #22c55e !important; background-color: #f0fdf4; }
+        .input-error { border-color: #ef4444 !important; background-color: #fef2f2; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        function App() {
+            // User Inputs
+            const [inputs, setInputs] = React.useState({ s1: '', s2: '', s3: '' });
+            
+            // Feedback States: 'idle', 'success', 'error'
+            const [feedback, setFeedback] = React.useState({
+                s1: { status: 'idle', message: '' },
+                s2: { status: 'idle', message: '' },
+                s3: { status: 'idle', message: '' }
+            });
+
+            const handleInputChange = (e, field) => {
+                setInputs({ ...inputs, [field]: e.target.value });
+                // Reset feedback for that field when user types
+                setFeedback({ ...feedback, [field]: { status: 'idle', message: '' } });
+            };
+
+            const checkAnswers = () => {
+                let newFeedback = { ...feedback };
+                
+                // Sentence 1 Check
+                const val1 = inputs.s1.toLowerCase();
+                if (val1.trim() === '') {
+                    newFeedback.s1 = { status: 'error', message: '문장을 입력해주세요.' };
+                } else if (!val1.includes('i enjoy')) {
+                    newFeedback.s1 = { status: 'error', message: '💡 힌트: "나는 ~를 즐긴다"라는 필수 표현(I enjoy)이 빠졌어요.' };
+                } else if (!val1.match(/ing\b/)) {
+                    newFeedback.s1 = { status: 'error', message: '💡 힌트: enjoy 뒤에는 동사에 -ing(동명사)를 붙여야 해요! (예: enjoy playing)' };
+                } else {
+                    newFeedback.s1 = { status: 'success', message: '✅ 완벽해요! 필수 표현과 -ing 형태를 잘 맞췄습니다.' };
+                }
+
+                // Sentence 2 Check
+                const val2 = inputs.s2.toLowerCase();
+                if (val2.trim() === '') {
+                    newFeedback.s2 = { status: 'error', message: '문장을 입력해주세요.' };
+                } else if (!val2.includes("i'm thinking of") && !val2.includes("i am thinking of")) {
+                    newFeedback.s2 = { status: 'error', message: '💡 힌트: "나는 ~할까 생각 중이다"라는 필수 표현(I\'m thinking of)을 넣어보세요.' };
+                } else if (!val2.match(/ing\b/)) {
+                    newFeedback.s2 = { status: 'error', message: '💡 힌트: of 같은 전치사 뒤에는 동사에 꼭 -ing를 붙여야 해요!' };
+                } else {
+                    newFeedback.s2 = { status: 'success', message: '✅ 아주 좋아요! 계획을 나타내는 표현이 정확합니다.' };
+                }
+
+                // Sentence 3 Check
+                const val3 = inputs.s3.toLowerCase();
+                if (val3.trim() === '') {
+                    newFeedback.s3 = { status: 'error', message: '문장을 입력해주세요.' };
+                } else if (!val3.includes("helped me")) {
+                    newFeedback.s3 = { status: 'error', message: '💡 힌트: "~하도록 도와주었다"라는 필수 표현(helped me)이 필요해요.' };
+                } else {
+                    const beforeHelped = val3.split('helped me')[0];
+                    if (!beforeHelped.includes('ing')) {
+                        newFeedback.s3 = { status: 'error', message: '💡 힌트: 문장 맨 앞에 루틴 행동을 주어로 쓸 때는 -ing(동명사) 형태로 시작해보세요! (예: Running helped me~)' };
+                    } else {
+                        newFeedback.s3 = { status: 'success', message: '✅ 훌륭해요! 동명사 주어와 효과가 잘 연결되었습니다.' };
+                    }
+                }
+
+                setFeedback(newFeedback);
+            };
+
+            const isAllCorrect = feedback.s1.status === 'success' && feedback.s2.status === 'success' && feedback.s3.status === 'success';
+
+            const handleCopy = () => {
+                const textToCopy = `1. ${inputs.s1}\n2. ${inputs.s2}\n3. ${inputs.s3}`;
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    alert("대본이 복사되었습니다! 활동지에 붙여넣기 하세요.");
+                }).catch(err => {
+                    const textArea = document.createElement("textarea");
+                    textArea.value = textToCopy;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand("Copy");
+                    textArea.remove();
+                    alert("대본이 복사되었습니다! 활동지에 붙여넣기 하세요.");
+                });
+            };
+
+            return (
+                <div className="min-h-screen p-4 md:p-8 flex flex-col items-center">
+                    <div className="w-full max-w-3xl bg-white rounded-2xl shadow-xl overflow-hidden">
+                        
+                        {/* Header */}
+                        <div className="bg-purple-600 p-6 text-white text-center">
+                            <h1 className="text-3xl font-bold mb-2">✍️ 성장 루틴 영작 가이드</h1>
+                            <p className="text-purple-100 font-medium">탐색기에서 모은 단어를 활용해 스스로 3문장을 완성해보자!</p>
+                        </div>
+
+                        <div className="p-6 md:p-8 space-y-8">
+                            
+                            <div className="bg-purple-50 text-purple-800 p-4 rounded-xl flex items-start text-sm md:text-base border border-purple-200">
+                                <span className="text-2xl mr-3">💡</span>
+                                <div>
+                                    <p className="font-bold mb-1">작성 미션!</p>
+                                    <p>각 문장의 <span className="font-bold underline">필수 표현</span>과 <span className="font-bold underline">-ing 규칙</span>을 지켜서 영어 문장을 입력한 뒤, <strong>[내 문장 점검하기]</strong> 버튼을 눌러보세요.</p>
+                                </div>
+                            </div>
+
+                            {/* Input 1 */}
+                            <div className="space-y-2">
+                                <label className="block text-base font-bold text-gray-800">
+                                    <span className="bg-purple-100 text-purple-700 px-2 py-1 rounded text-sm mr-2">문장 1</span>
+                                    나의 성향 및 취미
+                                </label>
+                                <p className="text-sm text-gray-500 mb-2">조건: <strong className="text-blue-600">I enjoy ~ing</strong> 패턴을 반드시 사용하세요.</p>
+                                <input 
+                                    type="text" 
+                                    value={inputs.s1}
+                                    onChange={(e) => handleInputChange(e, 's1')}
+                                    placeholder="예: I enjoy playing sports."
+                                    className={`w-full p-4 border-2 rounded-xl focus:outline-none focus:ring-4 focus:ring-purple-200 transition-colors text-lg
+                                        ${feedback.s1.status === 'error' ? 'input-error' : feedback.s1.status === 'success' ? 'input-correct' : 'border-gray-200 focus:border-purple-500'}`}
+                                />
+                                {feedback.s1.status !== 'idle' && (
+                                    <p className={`text-sm mt-2 font-bold px-1 ${feedback.s1.status === 'error' ? 'text-red-600' : 'text-green-600'}`}>
+                                        {feedback.s1.message}
+                                    </p>
+                                )}
+                            </div>
+
+                            {/* Input 2 */}
+                            <div className="space-y-2">
+                                <label className="block text-base font-bold text-gray-800">
+                                    <span className="bg-purple-100 text-purple-700 px-2 py-1 rounded text-sm mr-2">문장 2</span>
+                                    도전할 루틴 계획
+                                </label>
+                                <p className="text-sm text-gray-500 mb-2">조건: <strong className="text-blue-600">I'm thinking of ~ing</strong> 패턴을 반드시 사용하세요.</p>
+                                <input 
+                                    type="text" 
+                                    value={inputs.s2}
+                                    onChange={(e) => handleInputChange(e, 's2')}
+                                    placeholder="예: I'm thinking of running every morning."
+                                    className={`w-full p-4 border-2 rounded-xl focus:outline-none focus:ring-4 focus:ring-purple-200 transition-colors text-lg
+                                        ${feedback.s2.status === 'error' ? 'input-error' : feedback.s2.status === 'success' ? 'input-correct' : 'border-gray-200 focus:border-purple-500'}`}
+                                />
+                                {feedback.s2.status !== 'idle' && (
+                                    <p className={`text-sm mt-2 font-bold px-1 ${feedback.s2.status === 'error' ? 'text-red-600' : 'text-green-600'}`}>
+                                        {feedback.s2.message}
+                                    </p>
+                                )}
+                            </div>
+
+                            {/* Input 3 */}
+                            <div className="space-y-2">
+                                <label className="block text-base font-bold text-gray-800">
+                                    <span className="bg-purple-100 text-purple-700 px-2 py-1 rounded text-sm mr-2">문장 3</span>
+                                    루틴의 기대 효과
+                                </label>
+                                <p className="text-sm text-gray-500 mb-2">조건: 맨 앞에 <strong className="text-blue-600">~ing(동명사 주어)</strong>를 쓰고 <strong className="text-blue-600">helped me ~</strong>를 연결하세요.</p>
+                                <input 
+                                    type="text" 
+                                    value={inputs.s3}
+                                    onChange={(e) => handleInputChange(e, 's3')}
+                                    placeholder="예: Running helped me get healthy."
+                                    className={`w-full p-4 border-2 rounded-xl focus:outline-none focus:ring-4 focus:ring-purple-200 transition-colors text-lg
+                                        ${feedback.s3.status === 'error' ? 'input-error' : feedback.s3.status === 'success' ? 'input-correct' : 'border-gray-200 focus:border-purple-500'}`}
+                                />
+                                {feedback.s3.status !== 'idle' && (
+                                    <p className={`text-sm mt-2 font-bold px-1 ${feedback.s3.status === 'error' ? 'text-red-600' : 'text-green-600'}`}>
+                                        {feedback.s3.message}
+                                    </p>
+                                )}
+                            </div>
+                            
+                            {/* Actions */}
+                            <div className="pt-6 border-t border-gray-100 flex flex-col items-center space-y-4">
+                                {!isAllCorrect ? (
+                                    <button 
+                                        onClick={checkAnswers}
+                                        className="bg-purple-600 text-white text-lg font-bold px-10 py-4 rounded-full shadow-lg hover:bg-purple-700 hover:shadow-xl transition-all transform hover:-translate-y-1 w-full md:w-auto"
+                                    >
+                                        🔍 내 문장 점검하기
+                                    </button>
+                                ) : (
+                                    <div className="fade-in w-full text-center">
+                                        <div className="bg-green-100 text-green-800 px-6 py-4 rounded-xl font-bold text-lg mb-4 shadow-sm border border-green-200">
+                                            🎉 미션 성공! 감점 없는 완벽한 3문장이 완성되었습니다.
+                                        </div>
+                                        <button 
+                                            onClick={handleCopy}
+                                            className="bg-gray-800 text-white font-bold text-lg px-8 py-4 rounded-xl shadow hover:bg-gray-700 transition w-full md:w-auto flex items-center justify-center mx-auto"
+                                        >
+                                            <span className="mr-2">📋</span> 작성 완료! 텍스트 복사하기
+                                        </button>
+                                        <p className="text-gray-500 text-sm mt-3">복사한 문장을 활동지 양식에 붙여넣고 나머지 3문장(자기소개, 날짜별 기분)을 추가하여 완성하세요.</p>
+                                    </div>
+                                )}
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
